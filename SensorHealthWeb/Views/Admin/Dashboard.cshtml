@@ -1,0 +1,46 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+    var users = ViewBag.Users as List<dynamic>;
+}
+
+<h1 class="fw-bold mb-4" style="color:#2a6fd6;">Admin Dashboard</h1>
+
+<!-- CREATE USER BUTTON -->
+<div class="text-end mb-4">
+    <a href="/Admin/CreateUser"
+       class="btn btn-primary rounded-pill px-4 fw-semibold">
+        + Create New User
+    </a>
+</div>
+
+<hr />
+
+<!-- USERS TABLE -->
+<h3 class="mt-4">All Users</h3>
+<table class="table table-bordered">
+    <thead class="table-light">
+        <tr>
+            <th>ID</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var u in users)
+        {
+            <tr>
+                <td>@u.Id</td>
+                <td>@u.Email</td>
+                <td>@u.Role</td>
+                <td>
+                    <a href="/Admin/DeleteUser/@u.Id"
+                       class="btn btn-sm btn-danger rounded-pill">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+

@@ -1,0 +1,20 @@
+﻿<h2>Clinician Dashboard</h2>
+
+<select id="patientSelect">
+    @foreach (var p in Model)
+    {
+        <option value="@p.Id">@p.Name</option>
+    }
+</select>
+
+<br />
+<br />
+
+<img id="hrPlot" src="/Clinician/HeartRatePlot?patientId=1" width="600" />
+
+<script>
+    document.getElementById("patientSelect").addEventListener("change", () => {
+        const id = document.getElementById("patientSelect").value;
+        document.getElementById("hrPlot").src = `/Clinician/HeartRatePlot?patientId=${id}`;
+    });
+</script>

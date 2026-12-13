@@ -1,0 +1,35 @@
+﻿@{
+    ViewData["Title"] = "Create User";
+}
+
+<h2 class="fw-bold mb-4" style="color:#2a6fd6;">Create New User</h2>
+
+<form method="post" action="/Admin/CreateUser">
+
+    <div class="mb-3">
+        <label>Email</label>
+        <input type="email" name="email" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label>Password</label>
+        <input type="password" name="password" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label>Role</label>
+        <select name="role" class="form-control">
+            <option value="Patient">Patient</option>
+            <option value="Clinician">Clinician</option>
+            <option value="Admin">Admin</option>
+        </select>
+    </div>
+
+    <button class="btn btn-primary rounded-pill px-4 fw-semibold">Create</button>
+
+</form>
+
+@if (ViewBag.Error != null)
+{
+    <p class="text-danger mt-3">@ViewBag.Error</p>
+}

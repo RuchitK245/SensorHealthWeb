@@ -1,0 +1,148 @@
+﻿@{
+    ViewData["Title"] = "Clinician Dashboard";
+
+    var patients = ViewBag.Patients ?? new List<dynamic>();
+    var feedback = ViewBag.Feedback ?? new List<dynamic>();
+
+    int peak = ViewBag.PeakPressure ?? 0;
+    string area = ViewBag.ContactArea ?? "0";
+    int totalFrames = ViewBag.TotalFrames ?? 0;
+}
+
+<h1 class="fw-bold" style="color:#2a6fd6; margin-bottom:25px;">
+    Sensore Health Dashboard
+</h1>
+
+<!-- PATIENT SELECTOR -->
+<div class="card shadow-sm mb-4" style="max-width:400px;">
+    <div class="card-body">
+        <h5>Select Patient</h5>
+        <select id="patientSelect" class="form-control">
+            <option value="">-- Select a patient --</option>
+
+            @foreach (var p in patients)
+            {
+                <option value="@p.Email">@p.Email</option>
+            }
+        </select>
+    </div>
+</div>
+
+<!-- METRICS + HEATMAP -->
+<div style="display:flex; gap:25px; margin-bottom:35px;">
+
+    <!-- Metrics -->
+    <div style="padding:20px; border:1px solid #ccc; border-radius:10px; width:320px;">
+        <h3>Latest Frame Metrics</h3>
+        <p><b>Peak Pressure:</b> @peak</p>
+        <p><b>Contact Area:</b> @area %</p>
+        <p><b>Total Frames:</b> @totalFrames</p>
+    </div>
+
+    <!-- Heatmap -->
+    <div>
+        <h3>Heatmap (Frame <span id="frameNumber">Latest</span>)</h3>
+        <img id="heatmapImg"
+             src="/Clinician/Heatmap"
+             style="width:400px; border:1px solid #ccc; border-radius:10px;" />
+    </div>
+
+</div>
+
+<!-- SLIDER -->
+<div style="margin-top:20px; width:500px;">
+    <label><b>Select Frame:</b></label><br />
+    <input id="frameSlider" type="range" min="0" max="@totalFrames - 1" value="@totalFrames - 1"
+           style="width:100%;" />
+</div>
+
+<hr />
+
+<!-- PEAK PRESSURE GRAPH -->
+<h3>Peak Pressure Over Time</h3>
+<img src="/Clinician/PeakPressureGraph"
+     style="width:800px; border:1px solid #ccc; border-radius:10px;" />
+
+<hr />
+
+<!-- FEEDBACK -->
+<h3 class="mb-3">Patient Feedback</h3>
+
+<div class="card shadow-sm p-3">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Patient (Email)</th>
+                <th>Comment</th>
+                <th>Submitted At</th>
+            </tr>
+        </thead>
+        <tbody id="feedbackTable">
+
+            @if (feedback.Count == 0)
+            {
+                <tr class="no-feedback">
+                    <td colspan="3" class="text-center text-muted">
+                        No feedback submitted yet.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                foreach (var f in feedback)
+                {
+                    <tr>
+                        <td>@f.Email</td>
+                        <td>@f.Comment</td>
+                        <td>@f.SubmittedAt</td>
+                    </tr>
+                }
+            }
+
+        </tbody>
+    </table>
+</div>
+
+<!-- JAVASCRIPT -->
+<script>
+    // Update heatmap on slider move
+    document.getElementById('frameSlider').addEventListener('input', function () {
+
+        let frameIndex = this.value;
+        document.getElementById('frameNumber').innerText = frameIndex;
+
+        let url = '/Clinician/Heatmap?index=' + frameIndex;
+        document.getElementById('heatmapImg').src = url + '&t=' + new Date().getTime();
+    });
+
+    // Filter feedback by patient email
+    document.getElementById("patientSelect").addEventListener("change", function () {
+
+        let selectedEmail = this.value.toLowerCase().trim();
+        let rows = document.querySelectorAll("#feedbackTable tr");
+        let noFeedbackRow = document.querySelector(".no-feedback");
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+
+            if (row.classList.contains("no-feedback")) {
+                row.style.display = "none";
+                return;
+            }
+
+            let email = row.children[0]?.innerText?.toLowerCase().trim() || "";
+
+            if (selectedEmail === "" || email === selectedEmail) {
+                row.style.display = "";
+                visibleCount++;
+            } else {
+                row.style.display = "none";
+            }
+        });
+
+        if (noFeedbackRow) {
+            noFeedbackRow.style.display = visibleCount === 0 ? "" : "none";
+        }
+    });
+</script>

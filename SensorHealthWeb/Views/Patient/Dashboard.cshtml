@@ -1,0 +1,84 @@
+﻿@{
+    ViewData["Title"] = "Patient Dashboard";
+
+    int peak = ViewBag.PeakPressure ?? 0;
+    string area = ViewBag.ContactArea ?? "0";
+    int totalFrames = ViewBag.TotalFrames ?? 0;
+}
+
+<h1 style="color:#2a6fd6; font-weight:700; margin-bottom:25px;">
+    Patient Dashboard
+</h1>
+
+<!-- METRICS + HEATMAP -->
+<div style="display:flex; gap:25px; margin-bottom:35px;">
+
+    <!-- METRICS BOX -->
+    <div style="padding:20px; border:1px solid #ccc; border-radius:10px; width:320px;">
+        <h3>Latest Frame Metrics</h3>
+        <p><b>Peak Pressure:</b> @peak</p>
+        <p><b>Contact Area:</b> @area %</p>
+        <p><b>Total Frames:</b> @totalFrames</p>
+    </div>
+
+    <!-- HEATMAP IMAGE -->
+    <div>
+        <h3>Heatmap (Frame <span id="frameNumber">Latest</span>)</h3>
+        <img id="heatmapImg"
+             src="/Patient/Heatmap"
+             style="width:400px; border:1px solid #ccc; border-radius:10px;" />
+    </div>
+
+</div>
+
+<!-- FRAME SLIDER -->
+<div style="margin-top:20px; width:500px;">
+    <label><b>Select Frame:</b></label><br />
+    <input id="frameSlider"
+           type="range"
+           min="0"
+           max="@totalFrames - 1"
+           value="@totalFrames - 1"
+           style="width:100%;" />
+</div>
+
+<hr />
+
+<!-- PRESSURE GRAPH -->
+<h3>Peak Pressure Over Time</h3>
+<img src="/Patient/PeakPressureGraph"
+     style="width:800px; border:1px solid #ccc; border-radius:10px;" />
+
+<hr />
+
+<!-- FEEDBACK BOX -->
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-body">
+        <h4 class="card-title mb-3">Session Feedback</h4>
+
+        <form method="post" action="/Patient/SubmitFeedback">
+            <div class="mb-3">
+                <label class="form-label"><b>Comment</b></label>
+                <textarea name="comment" class="form-control" rows="4" required
+                          placeholder="Describe any pain, discomfort or sensations..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary rounded-pill px-4">
+                Submit Feedback
+            </button>
+        </form>
+
+    </div>
+</div>
+
+<script>
+    // SLIDER: Update patient heatmap on move
+    document.getElementById('frameSlider').addEventListener('input', function () {
+        let frameIndex = this.value;
+        document.getElementById('frameNumber').innerText = frameIndex;
+
+        // Update the heatmap image
+        let url = '/Patient/Heatmap?index=' + frameIndex;
+        document.getElementById('heatmapImg').src = url + '&t=' + new Date().getTime();
+    });
+</script>
